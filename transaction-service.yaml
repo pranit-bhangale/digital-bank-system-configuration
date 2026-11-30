@@ -2,6 +2,9 @@ server:
   port: ${PORT:8082}
   shutdown: graceful
 spring:
+  threads:
+    virtual:
+      enabled: true
   lifecycle:
     timeout-per-shutdown-phase: 30s
   security:
@@ -44,7 +47,7 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
     out-of-order: false
-    cloud:
+  cloud:
     function:
       definition: fraudAckConsumer
     stream:
@@ -60,13 +63,13 @@ spring:
           group: transaction-service-group
           contentType: application/json
           consumer:
-            concurrency: ${TRANSACTION_CONSUMER_CONCURRENCY:3}
+            concurrency: ${TRANSACTION_CONSUMER_CONCURRENCY:6}
             max-attempts: 3
       kafka:
         binder:
-          brokers: ${KAFKA_BROKERS:localhost:9092}
+          brokers: ${KAFKA_BROKERS:localhost:29092}
           auto-create-topics: ${KAFKA_AUTO_CREATE_TOPICS:false}
-          min-partition-count: 6
+          min-partition-count: ${KAFKA_TOPIC_PARTITIONS:6}
           replication-factor: ${KAFKA_REPLICATION_FACTOR:1}
         bindings:
           transactionInitiated-out-0:
@@ -82,6 +85,10 @@ spring:
               auto-commit-offset: true
               configuration:
                 max.poll.records: 50
+                max.poll.interval.ms: 300000
+                session.timeout.ms: 15000
+                heartbeat.interval.ms: 3000
+                partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStickyAssignor
 cors:
   allowed-origins:
     - ${CORS_ALLOWED_ORIGIN}
@@ -106,9 +113,14 @@ eureka:
   instance:
     prefer-ip-address: true
     instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
   client:
     fetch-registry: true
     register-with-eureka: true
+    registry-fetch-interval-seconds: 10
+    healthcheck:
+      enabled: true
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 # ACTUATOR AND HEALTH CHECKS
@@ -135,6 +147,16 @@ info:
     name: transaction-service
     description: Transaction Management Service
     version: 1.0.0
+# SPRINGDOC OPENAPI CONFIGURATION
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
 # LOGGING CONFIGURATION
 logging:
   pattern:
@@ -152,3 +174,6 @@ logging:
       total-size-cap: 1GB
       max-history: 30
       clean-history-on-start: false
+grpc:
+  server:
+    port: ${GRPC_PORT:9090}
