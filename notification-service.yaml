@@ -11,7 +11,7 @@ spring:
     timeout-per-shutdown-phase: 30s
   # DATABASE CONFIGURATION
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:notification}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:notification_db}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -50,7 +50,7 @@ spring:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
+    password: ${RABBITMQ_PASSWORD}
     connection-timeout: 5s
     listener:
       simple:
@@ -121,9 +121,15 @@ mail:
 eureka:
   instance:
     prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
   client:
     fetch-registry: true
     register-with-eureka: true
+    registry-fetch-interval-seconds: 10
+    healthcheck:
+      enabled: true
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 # ACTUATOR AND HEALTH CHECKS
