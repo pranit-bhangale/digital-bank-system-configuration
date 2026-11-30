@@ -2,6 +2,9 @@ server:
   port: ${PORT:8082}
   shutdown: graceful
 spring:
+  threads:
+    virtual:
+      enabled: true
   lifecycle:
     timeout-per-shutdown-phase: 30s
   security:
@@ -11,7 +14,7 @@ spring:
           public-key-location: ${PUBLIC_KEY_PATH:key/public_key.pem}
   # Database Configuration
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:account}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:account_db}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -92,7 +95,6 @@ resilience4j:
           - java.util.concurrent.TimeoutException
           - org.springframework.web.client.ResourceAccessException
           - feign.FeignException
-
       # Circuit breaker for Transaction Service gRPC Client
       transactionService:
         registerHealthIndicator: true
@@ -107,7 +109,6 @@ resilience4j:
         recordExceptions:
           - io.grpc.StatusRuntimeException
           - java.io.IOException
-
   retry:
     instances:
       userService:
@@ -119,7 +120,6 @@ resilience4j:
           - java.io.IOException
           - java.util.concurrent.TimeoutException
           - org.springframework.web.client.ResourceAccessException
-
       transactionService:
         maxAttempts: 3
         waitDuration: 1s
@@ -127,7 +127,6 @@ resilience4j:
         exponentialBackoffMultiplier: 2
         retryExceptions:
           - io.grpc.StatusRuntimeException
-
   timelimiter:
     instances:
       userService:
@@ -136,7 +135,6 @@ resilience4j:
       transactionService:
         timeoutDuration: 10s
         cancelRunningFuture: true
-
   ratelimiter:
     instances:
       userService:
@@ -154,6 +152,7 @@ feign:
 grpc:
   client:
     transaction-service:
+      address: static://${TRANSACTION_GRPC_HOST:localhost}:${TRANSACTION_GRPC_PORT:9090}
       enableKeepAlive: true
       keepAliveWithoutCalls: true
       negotiationType: plaintext
@@ -189,6 +188,16 @@ info:
     name: account-service
     description: Account Management Service
     version: 1.0.0
+# SPRINGDOC OPENAPI CONFIGURATION
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
 # LOGGING CONFIGURATION
 logging:
   file:
@@ -202,5 +211,7 @@ logging:
       file-name-pattern: ${LOG_PATH:logs/account-service.log}.%d{yyyy-MM-dd}.%i.log.gz
       max-file-size: 50MB
       total-size-cap: 1GB
+      max-history: 30
+      clean-history-on-start: false
       max-history: 30
       clean-history-on-start: false
