@@ -70,9 +70,15 @@ cors:
 eureka:
   instance:
     prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
   client:
     fetch-registry: true
     register-with-eureka: true
+    registry-fetch-interval-seconds: 10
+    healthcheck:
+      enabled: true
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 # Resilience4j Circuit Breaker Configuration
