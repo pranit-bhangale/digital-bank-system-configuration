@@ -2,8 +2,6 @@ server:
   port: ${SERVER_PORT:8282}
   shutdown: graceful
 spring:
-  application:
-    name: notification-service
   threads:
     virtual:
       enabled: true
