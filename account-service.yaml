@@ -221,5 +221,3 @@ logging:
       total-size-cap: 1GB
       max-history: 30
       clean-history-on-start: false
-      max-history: 30
-      clean-history-on-start: false

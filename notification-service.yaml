@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8282}
+  port: ${SERVER_PORT:8086}
   shutdown: graceful
 spring:
   threads:
