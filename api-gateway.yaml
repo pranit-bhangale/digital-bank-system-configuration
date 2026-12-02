@@ -6,6 +6,7 @@ server:
       min-spare: 20
     connection-timeout: 5000ms
     max-connections: 10000
+
 spring:
   lifecycle:
     timeout-per-shutdown-phase: 30s
@@ -17,7 +18,7 @@ spring:
       resourceserver:
         jwt:
           public-key-location: ${PUBLIC_KEY_PATH:key/public_key.pem}
-  # Redis Configuration for Distributed Rate Limiting
+  # Redis Configuration for Distributed Rate Limiting & Token Revocation
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -29,7 +30,7 @@ spring:
           max-active: 32
           max-idle: 16
           min-idle: 4
-  # Spring Cloud Gateway Server WebMvc Routes
+  # Spring Cloud Gateway Server WebMvc Routes (API version passed via X-API-Version header)
   cloud:
     gateway:
       server:
@@ -40,7 +41,7 @@ spring:
             - id: user-service-route
               uri: lb://user-service
               predicates:
-                - Path=/api/auth/**, /api/users/**, /api/v1/auth/**, /api/v1/users/**
+                - Path=/api/auth/**, /api/users/**
               filters:
                 - CircuitBreaker=userServiceCircuitBreaker,forward:/fallback/user
                 - RemoveRequestHeader=Cookie
@@ -48,7 +49,7 @@ spring:
             - id: account-service-route
               uri: lb://account-service
               predicates:
-                - Path=/api/accounts/**, /api/v1/accounts/**
+                - Path=/api/accounts/**
               filters:
                 - CircuitBreaker=accountServiceCircuitBreaker,forward:/fallback/account
                 - RemoveRequestHeader=Cookie
@@ -56,7 +57,7 @@ spring:
             - id: transaction-service-route
               uri: lb://transaction-service
               predicates:
-                - Path=/api/transactions/**, /api/v1/transactions/**
+                - Path=/api/transactions/**
               filters:
                 - CircuitBreaker=transactionServiceCircuitBreaker,forward:/fallback/transaction
                 - RemoveRequestHeader=Cookie
@@ -64,9 +65,17 @@ spring:
             - id: payment-service-route
               uri: lb://payment-service
               predicates:
-                - Path=/api/payments/**, /api/webhooks/**, /api/v1/payments/**, /api/v1/webhooks/**
+                - Path=/api/payments/**, /api/webhooks/**
               filters:
                 - CircuitBreaker=paymentServiceCircuitBreaker,forward:/fallback/payment
+                - RemoveRequestHeader=Cookie
+            # 5. Help Desk AI Agent & MCP Client Route (Secured, no public endpoint)
+            - id: help-desk-route
+              uri: lb://help-desk
+              predicates:
+                - Path=/api/agent/**, /api/mcp/**
+              filters:
+                - CircuitBreaker=helpDeskCircuitBreaker,forward:/fallback/helpdesk
                 - RemoveRequestHeader=Cookie
     # Spring Cloud LoadBalancer Configuration
     loadbalancer:
@@ -79,6 +88,7 @@ spring:
       health-check:
         initial-delay: 5s
         interval: 10s
+
 # Resilience4j Circuit Breaker & Time Limiter Configuration for WebMvc
 resilience4j:
   circuitbreaker:
@@ -103,6 +113,8 @@ resilience4j:
         base-config: default
       paymentServiceCircuitBreaker:
         base-config: default
+      helpDeskCircuitBreaker:
+        base-config: default
   timelimiter:
     configs:
       default:
@@ -116,6 +128,9 @@ resilience4j:
         base-config: default
       paymentServiceCircuitBreaker:
         base-config: default
+      helpDeskCircuitBreaker:
+        base-config: default
+
 # EUREKA SERVICE DISCOVERY
 eureka:
   instance:
@@ -131,6 +146,7 @@ eureka:
       enabled: true
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
 # Actuator Configuration
 management:
   endpoints:
@@ -142,6 +158,7 @@ management:
       show-details: when-authorized
       probes:
         enabled: true
+
 logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
@@ -153,6 +170,7 @@ logging:
     org.springframework.cloud.loadbalancer: INFO
     io.github.resilience4j: INFO
     com.banking.gateway: ${LOG_LEVEL:DEBUG}
+
 # SpringDoc OpenAPI Documentation
 springdoc:
   api-docs:
