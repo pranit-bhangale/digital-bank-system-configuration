@@ -7,6 +7,14 @@ spring:
       enabled: true
   lifecycle:
     timeout-per-shutdown-phase: 30s
+  grpc:
+    client:
+      channel:
+        transaction-service:
+          target: static://${TRANSACTION_GRPC_HOST:localhost}:${TRANSACTION_GRPC_PORT:9090}
+          enableKeepAlive: true
+          keepAliveWithoutCalls: true
+          negotiationType: plaintext
   security:
     oauth2:
       resourceserver:
@@ -150,17 +158,6 @@ resilience4j:
         limitForPeriod: 50
         limitRefreshPeriod: 1s
         timeoutDuration: 2s
-# Feign Client Configuration with Circuit Breaker
-feign:
-  resilience4j:
-    enabled: true
-grpc:
-  client:
-    transaction-service:
-      address: static://${TRANSACTION_GRPC_HOST:localhost}:${TRANSACTION_GRPC_PORT:9090}
-      enableKeepAlive: true
-      keepAliveWithoutCalls: true
-      negotiationType: plaintext
 # ACTUATOR AND HEALTH CHECKS
 management:
   endpoints:
