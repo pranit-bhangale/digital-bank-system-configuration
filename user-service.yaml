@@ -42,6 +42,24 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
     out-of-order: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis}
+      ssl:
+        enabled: ${REDIS_SSL:false}
+      connect-timeout: 2000ms
+      timeout: 500ms
+      client-type: lettuce
+      lettuce:
+        shutdown-timeout: 200ms
+        pool:
+          max-active: 64
+          max-idle: 16
+          min-idle: 8
+          max-wait: 1000ms
+          time-between-eviction-runs: 30s
   # RABBITMQ CONFIGURATION
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
