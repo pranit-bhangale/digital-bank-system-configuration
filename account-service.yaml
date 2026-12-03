@@ -85,7 +85,7 @@ eureka:
 resilience4j:
   circuitbreaker:
     instances:
-      # Circuit breaker for User Service Feign Client
+      # Circuit breaker for User Service
       userService:
         registerHealthIndicator: true
         slidingWindowSize: 10
@@ -100,7 +100,6 @@ resilience4j:
           - java.io.IOException
           - java.util.concurrent.TimeoutException
           - org.springframework.web.client.ResourceAccessException
-          - feign.FeignException
       # Circuit breaker for Transaction Service gRPC Client
       transactionService:
         registerHealthIndicator: true
