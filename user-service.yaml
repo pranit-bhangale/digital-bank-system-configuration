@@ -47,19 +47,12 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:redis}
-      ssl:
-        enabled: ${REDIS_SSL:false}
-      connect-timeout: 2000ms
-      timeout: 500ms
-      client-type: lettuce
-      lettuce:
-        shutdown-timeout: 200ms
+      timeout: 2000ms
+      jedis:
         pool:
-          max-active: 64
+          max-active: 32
           max-idle: 16
-          min-idle: 8
-          max-wait: 1000ms
-          time-between-eviction-runs: 30s
+          min-idle: 4
   # RABBITMQ CONFIGURATION
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
