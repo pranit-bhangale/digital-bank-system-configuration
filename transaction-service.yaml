@@ -177,3 +177,4 @@ logging:
 grpc:
   server:
     port: ${GRPC_PORT:9090}
+    enable-reflection: true
